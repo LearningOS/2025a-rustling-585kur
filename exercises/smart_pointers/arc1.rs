@@ -21,25 +21,25 @@
 //
 // Execute `rustlings hint arc1` or use the `hint` watch subcommand for a hint.
 
-// I AM NOT DONE
-
-#![forbid(unused_imports)] // Do not change this, (or the next) line.
+#![forbid(unused_imports)]
 use std::sync::Arc;
 use std::thread;
 
 fn main() {
     let numbers: Vec<_> = (0..100u32).collect();
-    let shared_numbers = // TODO
+    let shared_numbers = Arc::new(numbers); // 用Arc包装向量，支持多线程共享
     let mut joinhandles = Vec::new();
 
     for offset in 0..8 {
-        let child_numbers = // TODO
+        // 处理 n % 8 的 8 种可能结果（0-7）
+        let child_numbers = Arc::clone(&shared_numbers); // 克隆Arc，供子线程使用
         joinhandles.push(thread::spawn(move || {
             let sum: u32 = child_numbers.iter().filter(|&&n| n % 8 == offset).sum();
             println!("Sum of offset {} is {}", offset, sum);
         }));
     }
+
     for handle in joinhandles.into_iter() {
-        handle.join().unwrap();
+        handle.join().unwrap(); // 等待所有线程执行完毕
     }
 }

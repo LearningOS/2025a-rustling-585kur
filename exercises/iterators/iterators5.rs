@@ -11,8 +11,6 @@
 // Execute `rustlings hint iterators5` or use the `hint` watch subcommand for a
 // hint.
 
-// I AM NOT DONE
-
 use std::collections::HashMap;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -33,9 +31,10 @@ fn count_for(map: &HashMap<String, Progress>, value: Progress) -> usize {
 }
 
 fn count_iterator(map: &HashMap<String, Progress>, value: Progress) -> usize {
-    // map is a hashmap with String keys and Progress values.
-    // map = { "variables1": Complete, "from_str": None, ... }
-    todo!();
+    // 利用迭代器过滤出与目标值匹配的元素并计数
+    map.values()
+        .filter(|&&v| v == value) // 解引用迭代器元素（&Progress）为Progress进行比较
+        .count()
 }
 
 fn count_collection_for(collection: &[HashMap<String, Progress>], value: Progress) -> usize {
@@ -51,10 +50,12 @@ fn count_collection_for(collection: &[HashMap<String, Progress>], value: Progres
 }
 
 fn count_collection_iterator(collection: &[HashMap<String, Progress>], value: Progress) -> usize {
-    // collection is a slice of hashmaps.
-    // collection = [{ "variables1": Complete, "from_str": None, ... },
-    //     { "variables2": Complete, ... }, ... ]
-    todo!();
+    // 先扁平化集合中的所有HashMap的值，再过滤计数
+    collection
+        .iter()
+        .flat_map(|map| map.values()) // 扁平化：将多个HashMap的values迭代器合并为一个
+        .filter(|&&v| v == value) // 过滤出匹配的元素
+        .count()
 }
 
 #[cfg(test)]

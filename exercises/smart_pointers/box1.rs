@@ -18,11 +18,10 @@
 //
 // Execute `rustlings hint box1` or use the `hint` watch subcommand for a hint.
 
-// I AM NOT DONE
-
 #[derive(PartialEq, Debug)]
 pub enum List {
-    Cons(i32, List),
+    // 使用Box包装递归的List，使类型大小固定
+    Cons(i32, Box<List>),
     Nil,
 }
 
@@ -34,12 +33,15 @@ fn main() {
     );
 }
 
+// 创建空列表（仅包含Nil）
 pub fn create_empty_list() -> List {
-    todo!()
+    List::Nil
 }
 
+// 创建非空列表（包含至少一个元素和后续列表）
 pub fn create_non_empty_list() -> List {
-    todo!()
+    // 示例：包含值1，后续是一个空列表（Nil）
+    List::Cons(1, Box::new(List::Nil))
 }
 
 #[cfg(test)]

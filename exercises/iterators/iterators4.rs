@@ -3,18 +3,10 @@
 // Execute `rustlings hint iterators4` or use the `hint` watch subcommand for a
 // hint.
 
-// I AM NOT DONE
-
 pub fn factorial(num: u64) -> u64 {
-    // Complete this function to return the factorial of num
-    // Do not use:
-    // - return
-    // Try not to use:
-    // - imperative style loops (for, while)
-    // - additional variables
-    // For an extra challenge, don't use:
-    // - recursion
-    // Execute `rustlings hint iterators4` for hints.
+    // 生成从1到num的范围（包含两端），使用fold累积乘积
+    // 初始值为1（乘法的单位元），对每个元素执行acc * x的运算
+    (1..=num).fold(1, |acc, x| acc * x)
 }
 
 #[cfg(test)]
