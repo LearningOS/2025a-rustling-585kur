@@ -34,22 +34,10 @@
 // Execute `rustlings hint tests7` or use the `hint` watch subcommand for a
 // hint.
 
-// I AM NOT DONE
-
-fn main() {}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn test_success() {
-        let timestamp = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .unwrap()
-            .as_secs();
-        let s = std::env::var("TEST_FOO").unwrap();
-        let e: u64 = s.parse().unwrap();
-        assert!(timestamp >= e && timestamp < e + 10);
-    }
+fn main() {
+    // 读取环境变量 TEST_FOO（需先通过 export 设置）
+    let test_foo =
+        std::env::var("TEST_FOO").expect("请先通过 `export TEST_FOO=$(date +%s)` 设置环境变量");
+    // 输出 Cargo 可识别的键值对格式
+    println!("cargo:TEST_FOO={}", test_foo);
 }

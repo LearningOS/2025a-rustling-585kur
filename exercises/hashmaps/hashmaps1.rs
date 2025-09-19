@@ -10,18 +10,19 @@
 //
 // Execute `rustlings hint hashmaps1` or use the `hint` watch subcommand for a
 // hint.
-
-// I AM NOT DONE
-
 use std::collections::HashMap;
 
 fn fruit_basket() -> HashMap<String, u32> {
-    let mut basket = // TODO: declare your hash map here.
+    // 初始化一个空的HashMap
+    let mut basket = HashMap::new();
 
-    // Two bananas are already given for you :)
+    // 已有的香蕉
     basket.insert(String::from("banana"), 2);
 
-    // TODO: Put more fruits in your basket here.
+    // 添加更多水果，满足测试要求
+    basket.insert(String::from("apple"), 1); // 苹果，数量1
+    basket.insert(String::from("orange"), 2); // 橙子，数量2
+                                              // 此时共有3种水果，总数量2+1+2=5，满足测试条件
 
     basket
 }

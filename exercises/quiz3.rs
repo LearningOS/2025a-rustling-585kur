@@ -16,18 +16,25 @@
 //
 // Execute `rustlings hint quiz3` or use the `hint` watch subcommand for a hint.
 
-// I AM NOT DONE
+use std::fmt;
 
-pub struct ReportCard {
-    pub grade: f32,
+// 定义泛型结构体ReportCard，GradeType为成绩类型
+pub struct ReportCard<GradeType> {
+    pub grade: GradeType,
     pub student_name: String,
     pub student_age: u8,
 }
 
-impl ReportCard {
+// 为泛型ReportCard实现print方法，要求成绩类型必须实现Display trait（可格式化输出）
+impl<GradeType> ReportCard<GradeType>
+where
+    GradeType: fmt::Display,
+{
     pub fn print(&self) -> String {
-        format!("{} ({}) - achieved a grade of {}",
-            &self.student_name, &self.student_age, &self.grade)
+        format!(
+            "{} ({}) - achieved a grade of {}",
+            &self.student_name, &self.student_age, &self.grade
+        )
     }
 }
 
@@ -38,7 +45,7 @@ mod tests {
     #[test]
     fn generate_numeric_report_card() {
         let report_card = ReportCard {
-            grade: 2.1,
+            grade: 2.1, // 数值型成绩（f32）
             student_name: "Tom Wriggle".to_string(),
             student_age: 12,
         };
@@ -50,9 +57,8 @@ mod tests {
 
     #[test]
     fn generate_alphabetic_report_card() {
-        // TODO: Make sure to change the grade here after you finish the exercise.
         let report_card = ReportCard {
-            grade: 2.1,
+            grade: "A+", // 字母型成绩（&str）
             student_name: "Gary Plotter".to_string(),
             student_age: 11,
         };

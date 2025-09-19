@@ -7,6 +7,15 @@
 // Execute `rustlings hint tests6` or use the `hint` watch subcommand for a
 // hint.
 
+// tests6.rs
+//
+// In this example we take a shallow dive into the Rust standard library's
+// unsafe functions. Fix all the question marks and todos to make the test
+// pass.
+//
+// Execute `rustlings hint tests6` or use the `hint` watch subcommand for a
+// hint.
+
 // I AM NOT DONE
 
 struct Foo {
@@ -18,10 +27,9 @@ struct Foo {
 ///
 /// The `ptr` must contain an owned box of `Foo`.
 unsafe fn raw_pointer_to_box(ptr: *mut Foo) -> Box<Foo> {
-    // SAFETY: The `ptr` contains an owned box of `Foo` by contract. We
-    // simply reconstruct the box from that pointer.
-    let mut ret: Box<Foo> = unsafe { ??? };
-    todo!("The rest of the code goes here")
+    let mut ret: Box<Foo> = unsafe { Box::from_raw(ptr) }; // 把原始指针转成Box
+    ret.b = Some("hello".to_owned()); // 修改b字段为测试预期的值
+    ret
 }
 
 #[cfg(test)]

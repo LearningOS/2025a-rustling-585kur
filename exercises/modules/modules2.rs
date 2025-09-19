@@ -7,12 +7,10 @@
 // Execute `rustlings hint modules2` or use the `hint` watch subcommand for a
 // hint.
 
-// I AM NOT DONE
-
 mod delicious_snacks {
-    // TODO: Fix these use statements
-    use self::fruits::PEAR as ???
-    use self::veggies::CUCUMBER as ???
+    // 给 PEAR 取别名 Fruit，给 CUCUMBER 取别名 Veggie
+    use self::fruits::PEAR as Fruit;
+    use self::veggies::CUCUMBER as Veggie;
 
     mod fruits {
         pub const PEAR: &'static str = "Pear";

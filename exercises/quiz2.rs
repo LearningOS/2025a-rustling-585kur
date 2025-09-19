@@ -19,9 +19,6 @@
 // - The output element is going to be a Vector of strings.
 //
 // No hints this time!
-
-// I AM NOT DONE
-
 pub enum Command {
     Uppercase,
     Trim,
@@ -31,12 +28,27 @@ pub enum Command {
 mod my_module {
     use super::Command;
 
-    // TODO: Complete the function signature!
-    pub fn transformer(input: ???) -> ??? {
-        // TODO: Complete the output declaration!
-        let mut output: ??? = vec![];
+    // 函数接收字符串与命令的元组向量的引用，返回处理后的字符串向量
+    pub fn transformer(input: &Vec<(String, Command)>) -> Vec<String> {
+        // 初始化输出向量，存储处理后的字符串
+        let mut output: Vec<String> = vec![];
         for (string, command) in input.iter() {
-            // TODO: Complete the function body. You can do it!
+            // 根据不同命令处理字符串
+            match command {
+                Command::Uppercase => {
+                    // 将字符串转为大写
+                    output.push(string.to_uppercase());
+                }
+                Command::Trim => {
+                    // 修剪字符串两端空白并转为String
+                    output.push(string.trim().to_string());
+                }
+                Command::Append(n) => {
+                    // 生成重复n次的"bar"并追加到原字符串
+                    let bar = "bar".repeat(*n);
+                    output.push(format!("{}{}", string, bar));
+                }
+            }
         }
         output
     }
@@ -44,8 +56,8 @@ mod my_module {
 
 #[cfg(test)]
 mod tests {
-    // TODO: What do we need to import to have `transformer` in scope?
-    use ???;
+    // 导入transformer函数
+    use super::my_module::transformer;
     use super::Command;
 
     #[test]
