@@ -1,12 +1,9 @@
 /*
-	single linked list merge
-	This problem requires you to merge two ordered singly linked lists into one ordered singly linked list
+    single linked list merge
+    This problem requires you to merge two ordered singly linked lists into one ordered singly linked list
 */
-// I AM NOT DONE
-
 use std::fmt::{self, Display, Formatter};
 use std::ptr::NonNull;
-use std::vec::*;
 
 #[derive(Debug)]
 struct Node<T> {
@@ -16,12 +13,10 @@ struct Node<T> {
 
 impl<T> Node<T> {
     fn new(t: T) -> Node<T> {
-        Node {
-            val: t,
-            next: None,
-        }
+        Node { val: t, next: None }
     }
 }
+
 #[derive(Debug)]
 struct LinkedList<T> {
     length: u32,
@@ -69,15 +64,99 @@ impl<T> LinkedList<T> {
             },
         }
     }
-	pub fn merge(list_a:LinkedList<T>,list_b:LinkedList<T>) -> Self
-	{
-		//TODO
-		Self {
-            length: 0,
-            start: None,
-            end: None,
+
+    // 为泛型 T 添加 PartialOrd 约束（支持 <= 比较）
+    pub fn merge(mut list_a: LinkedList<T>, mut list_b: LinkedList<T>) -> Self
+    where
+        T: PartialOrd,
+    {
+        let mut result = LinkedList::new();
+        let mut ptr_a = list_a.start;
+        let mut ptr_b = list_b.start;
+
+        while let (Some(a), Some(b)) = (ptr_a, ptr_b) {
+            let a_val = unsafe { &(*a.as_ptr()).val };
+            let b_val = unsafe { &(*b.as_ptr()).val };
+
+            if a_val <= b_val {
+                let node = unsafe { Box::from_raw(a.as_ptr()) };
+                let mut new_node = Box::new(Node::new(node.val));
+                new_node.next = node.next;
+                let new_node_ptr = Some(unsafe { NonNull::new_unchecked(Box::into_raw(new_node)) });
+
+                if result.end.is_none() {
+                    result.start = new_node_ptr;
+                } else {
+                    unsafe { (*result.end.unwrap().as_ptr()).next = new_node_ptr };
+                }
+                result.end = new_node_ptr;
+                result.length += 1;
+
+                ptr_a = unsafe { (*a.as_ptr()).next };
+            } else {
+                let node = unsafe { Box::from_raw(b.as_ptr()) };
+                let mut new_node = Box::new(Node::new(node.val));
+                new_node.next = node.next;
+                let new_node_ptr = Some(unsafe { NonNull::new_unchecked(Box::into_raw(new_node)) });
+
+                if result.end.is_none() {
+                    result.start = new_node_ptr;
+                } else {
+                    unsafe { (*result.end.unwrap().as_ptr()).next = new_node_ptr };
+                }
+                result.end = new_node_ptr;
+                result.length += 1;
+
+                ptr_b = unsafe { (*b.as_ptr()).next };
+            }
         }
-	}
+
+        // 处理 list_a 剩余节点
+        while let Some(a) = ptr_a {
+            let node = unsafe { Box::from_raw(a.as_ptr()) };
+            let mut new_node = Box::new(Node::new(node.val));
+            new_node.next = node.next;
+            let new_node_ptr = Some(unsafe { NonNull::new_unchecked(Box::into_raw(new_node)) });
+
+            if result.end.is_none() {
+                result.start = new_node_ptr;
+            } else {
+                unsafe { (*result.end.unwrap().as_ptr()).next = new_node_ptr };
+            }
+            result.end = new_node_ptr;
+            result.length += 1;
+
+            ptr_a = unsafe { (*a.as_ptr()).next };
+        }
+
+        // 处理 list_b 剩余节点
+        while let Some(b) = ptr_b {
+            let node = unsafe { Box::from_raw(b.as_ptr()) };
+            let mut new_node = Box::new(Node::new(node.val));
+            new_node.next = node.next;
+            let new_node_ptr = Some(unsafe { NonNull::new_unchecked(Box::into_raw(new_node)) });
+
+            if result.end.is_none() {
+                result.start = new_node_ptr;
+            } else {
+                unsafe { (*result.end.unwrap().as_ptr()).next = new_node_ptr };
+            }
+            result.end = new_node_ptr;
+            result.length += 1;
+
+            ptr_b = unsafe { (*b.as_ptr()).next };
+        }
+
+        // 清空原列表避免二次释放
+        list_a.start = None;
+        list_a.end = None;
+        list_a.length = 0;
+        list_b.start = None;
+        list_b.end = None;
+        list_b.length = 0;
+
+        result
+    }
 }
 
 impl<T> Display for LinkedList<T>
@@ -130,44 +209,47 @@ mod tests {
 
     #[test]
     fn test_merge_linked_list_1() {
-		let mut list_a = LinkedList::<i32>::new();
-		let mut list_b = LinkedList::<i32>::new();
-		let vec_a = vec![1,3,5,7];
-		let vec_b = vec![2,4,6,8];
-		let target_vec = vec![1,2,3,4,5,6,7,8];
-		
-		for i in 0..vec_a.len(){
-			list_a.add(vec_a[i]);
-		}
-		for i in 0..vec_b.len(){
-			list_b.add(vec_b[i]);
-		}
-		println!("list a {} list b {}", list_a,list_b);
-		let mut list_c = LinkedList::<i32>::merge(list_a,list_b);
-		println!("merged List is {}", list_c);
-		for i in 0..target_vec.len(){
-			assert_eq!(target_vec[i],*list_c.get(i as i32).unwrap());
-		}
-	}
-	#[test]
-	fn test_merge_linked_list_2() {
-		let mut list_a = LinkedList::<i32>::new();
-		let mut list_b = LinkedList::<i32>::new();
-		let vec_a = vec![11,33,44,88,89,90,100];
-		let vec_b = vec![1,22,30,45];
-		let target_vec = vec![1,11,22,30,33,44,45,88,89,90,100];
+        let mut list_a = LinkedList::<i32>::new();
+        let mut list_b = LinkedList::<i32>::new();
+        let vec_a = vec![1, 3, 5, 7];
+        let vec_b = vec![2, 4, 6, 8];
+        let target_vec = vec![1, 2, 3, 4, 5, 6, 7, 8];
 
-		for i in 0..vec_a.len(){
-			list_a.add(vec_a[i]);
-		}
-		for i in 0..vec_b.len(){
-			list_b.add(vec_b[i]);
-		}
-		println!("list a {} list b {}", list_a,list_b);
-		let mut list_c = LinkedList::<i32>::merge(list_a,list_b);
-		println!("merged List is {}", list_c);
-		for i in 0..target_vec.len(){
-			assert_eq!(target_vec[i],*list_c.get(i as i32).unwrap());
-		}
-	}
+        for i in 0..vec_a.len() {
+            list_a.add(vec_a[i]);
+        }
+        for i in 0..vec_b.len() {
+            list_b.add(vec_b[i]);
+        }
+        println!("list a {} list b {}", list_a, list_b);
+        // 声明为可变（支持 get 方法的可变借用）
+        let mut list_c = LinkedList::<i32>::merge(list_a, list_b);
+        println!("merged List is {}", list_c);
+        for i in 0..target_vec.len() {
+            assert_eq!(target_vec[i], *list_c.get(i as i32).unwrap());
+        }
+    }
+
+    #[test]
+    fn test_merge_linked_list_2() {
+        let mut list_a = LinkedList::<i32>::new();
+        let mut list_b = LinkedList::<i32>::new();
+        let vec_a = vec![11, 33, 44, 88, 89, 90, 100];
+        let vec_b = vec![1, 22, 30, 45];
+        let target_vec = vec![1, 11, 22, 30, 33, 44, 45, 88, 89, 90, 100];
+
+        for i in 0..vec_a.len() {
+            list_a.add(vec_a[i]);
+        }
+        for i in 0..vec_b.len() {
+            list_b.add(vec_b[i]);
+        }
+        println!("list a {} list b {}", list_a, list_b);
+        // 声明为可变（支持 get 方法的可变借用）
+        let mut list_c = LinkedList::<i32>::merge(list_a, list_b);
+        println!("merged List is {}", list_c);
+        for i in 0..target_vec.len() {
+            assert_eq!(target_vec[i], *list_c.get(i as i32).unwrap());
+        }
+    }
 }

@@ -5,7 +5,9 @@
 // Execute `rustlings hint variables1` or use the `hint` watch subcommand for a
 // hint.
 
+// has the value {}
+
 fn main() {
     let x = 5;
-    println!("x has the value {}", x);
+    println!("has the value{}", x);
 }

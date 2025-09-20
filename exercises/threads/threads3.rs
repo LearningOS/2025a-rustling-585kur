@@ -3,10 +3,7 @@
 // Execute `rustlings hint threads3` or use the `hint` watch subcommand for a
 // hint.
 
-// I AM NOT DONE
-
 use std::sync::mpsc;
-use std::sync::Arc;
 use std::thread;
 use std::time::Duration;
 
@@ -27,22 +24,23 @@ impl Queue {
 }
 
 fn send_tx(q: Queue, tx: mpsc::Sender<u32>) -> () {
-    let qc = Arc::new(q);
-    let qc1 = Arc::clone(&qc);
-    let qc2 = Arc::clone(&qc);
+    // 克隆通道发送端，让两个线程可以分别使用
+    let tx1 = tx.clone();
 
+    // 第一个线程发送前半部分数据
     thread::spawn(move || {
-        for val in &qc1.first_half {
+        for val in q.first_half {
             println!("sending {:?}", val);
-            tx.send(*val).unwrap();
+            tx1.send(val).unwrap();
             thread::sleep(Duration::from_secs(1));
         }
     });
 
+    // 第二个线程发送后半部分数据
     thread::spawn(move || {
-        for val in &qc2.second_half {
+        for val in q.second_half {
             println!("sending {:?}", val);
-            tx.send(*val).unwrap();
+            tx.send(val).unwrap();
             thread::sleep(Duration::from_secs(1));
         }
     });
@@ -56,9 +54,14 @@ fn main() {
     send_tx(queue, tx);
 
     let mut total_received: u32 = 0;
+    // 接收所有发送的数据（共10个）
     for received in rx {
         println!("Got: {}", received);
         total_received += 1;
+        // 当接收数量达到预期时退出循环（避免主线程无限阻塞）
+        if total_received == queue_length {
+            break;
+        }
     }
 
     println!("total numbers received: {}", total_received);

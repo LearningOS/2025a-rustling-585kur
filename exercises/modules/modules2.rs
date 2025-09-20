@@ -1,16 +1,7 @@
-// modules2.rs
-//
-// You can bring module paths into scopes and provide new names for them with
-// the 'use' and 'as' keywords. Fix these 'use' statements to make the code
-// compile.
-//
-// Execute `rustlings hint modules2` or use the `hint` watch subcommand for a
-// hint.
-
 mod delicious_snacks {
-    // 给 PEAR 取别名 Fruit，给 CUCUMBER 取别名 Veggie
-    use self::fruits::PEAR as Fruit;
-    use self::veggies::CUCUMBER as Veggie;
+    // 将别名 `fruit` 和 `veggie` 设为公共（pub），并与 main 中使用的名称一致
+    pub use self::fruits::PEAR as fruit;
+    pub use self::veggies::CUCUMBER as veggie;
 
     mod fruits {
         pub const PEAR: &'static str = "Pear";
