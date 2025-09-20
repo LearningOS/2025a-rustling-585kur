@@ -56,13 +56,13 @@ mod my_module {
 
 #[cfg(test)]
 mod tests {
-    // 导入transformer函数
     use super::my_module::transformer;
     use super::Command;
 
     #[test]
     fn it_works() {
-        let output = transformer(vec![
+        let output = transformer(&vec![
+            // 这里添加 &，传递向量的引用
             ("hello".into(), Command::Uppercase),
             (" all roads lead to rome! ".into(), Command::Trim),
             ("foo".into(), Command::Append(1)),

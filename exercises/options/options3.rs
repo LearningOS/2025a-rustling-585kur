@@ -12,8 +12,9 @@ fn main() {
     let y: Option<Point> = Some(Point { x: 100, y: 200 });
 
     match y {
-        Some(p) => println!("Co-ordinates are {},{} ", p.x, p.y),
+        // 使用 `ref p` 借用 `Point`，而非移动所有权
+        Some(ref p) => println!("Co-ordinates are {},{} ", p.x, p.y),
         _ => panic!("no match!"),
     };
-    y;
+    y; // 现在 `y` 仍可使用（因为没被移动）
 }
